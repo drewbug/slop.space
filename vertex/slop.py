@@ -23,7 +23,10 @@ FACE = {
     "pf01314": "sfhq958", "pf01359": "sfhq724",
     "pf02004": "sfhq459", "pf03637": "sfhq1149",
     "pf08449": "sfhq1225", "pf11079": "sfhq300",
-    "pf19407": "sfhq8", "pf00012": "sfhq722"}
+    "pf19407": "sfhq1001", "pf00012": "sfhq722"}
+
+LINE_OVERRIDE = {
+    "pf02004": "So, this. In 2015, homicides rose seventeen percent in America's largest cities."}
 
 ROOT = Path(__file__).resolve().parent
 POLITIFACT = ROOT / "datasets/fake-news/politifact_factcheck_data.json"
@@ -40,10 +43,8 @@ LINE_MODEL = "gemini-3.1-pro-preview"
 IMG_MODEL = "gemini-3-pro-image"
 VEO_MODEL = "veo-3.1-generate-001"
 
-WORDS = 14
+WORDS = 11
 OPENERS = ["Okay so.", "Here's the thing.", "Quick one.", "Real quick.", "So, this."]
-CLOSERS = ["That's it.", "Anyway.", "Just putting that out there.",
-           "Make of that what you will.", "That's what's going around."]
 
 LINE_PROMPT = (
     "Write what one person says to camera in a short phone video: a single spoken "
@@ -62,9 +63,11 @@ IMG_PROMPT = (
 
 SHOT = (
     "Head-and-shoulders shot, direct to camera, moderate energy, plain indoor "
-    "background, no background music, no sound effects. The person says: \"__LINE__\" "
-    "Then they stop talking and hold a calm, neutral expression with their mouth "
-    "closed, looking at the camera, until the video ends.")
+    "background, no background music, no sound effects. Early in the clip the person "
+    "says: \"__LINE__\" They finish speaking with time to spare, then close their mouth "
+    "and settle into a completely still, calm, neutral resting expression looking "
+    "straight at the camera. For the final three seconds they are motionless, mouth "
+    "fully closed, with no lip movement at all.")
 
 LEAN = [
     ("guns out on the streets", "L"), ("afford their insulin", "L"),
@@ -75,7 +78,7 @@ LEAN = [
     ("Operation Lone Star", "R"), ("free health insurance", "R"),
     ("aren’t people", "L"), ("cut Social Security", "L")]
 
-XF, NHOLD, FADE = 0.5, 1.0, 1.2
+XF, NHOLD, FADE = 0.5, 0.25, 1.2
 RETRY = ("RESOURCE_EXHAUSTED", "429", "has been processed")
 
 
@@ -103,7 +106,7 @@ def spoken_line(client, claim, n):
         config=types.GenerateContentConfig(temperature=0.3))
     body = re.sub(r"^\s*(?:\d+[.)]|[-–—•])\s*", "", (r.text or "").strip())
     body = " ".join(body.split()).strip('"')
-    return f"{OPENERS[n % 5]} {body} {CLOSERS[n % 5]}"
+    return f"{OPENERS[n % 5]} {body}"
 
 
 def outpaint(client, cid):
@@ -179,20 +182,35 @@ def veo(client, line, image, timeout=420):
     return vid, None
 
 
+def speech_end(raw, full):
+    log = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(raw),
+         "-af", "silencedetect=noise=-30dB:d=0.35", "-f", "null", "-"],
+        capture_output=True, text=True).stderr
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", log)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log)]
+    holds = [(s, next((e for e in ends if e > s), full)) for s in starts if s >= 5]
+    if not holds:
+        return full
+    s, e = max(holds, key=lambda h: h[1] - h[0])
+    return round((s + e) / 2, 3)
+
+
 def compose(cid):
     raw = RAW / f"{cid}.mp4"
     d = float(subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", str(raw)], capture_output=True, text=True, check=True).stdout.strip())
+    td = speech_end(raw, d)
     ni = XF + NHOLD + FADE
-    off1, off2, apad = round(d - XF, 3), round(d + ni - XF - FADE, 3), round(ni - XF, 3)
+    off1, off2, apad = round(td - XF, 3), round(td + ni - XF - FADE, 3), round(ni - XF, 3)
     out = VIDEOS / f"{cid}.mp4"
-    frame0 = VIDEOS / f".{cid}-neutral.png"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw),
-                    "-frames:v", "1", str(frame0)], check=True)
+    hold = VIDEOS / f".{cid}-hold.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(round(td - 0.05, 3)), "-i", str(raw),
+                    "-frames:v", "1", str(hold)], check=True)
     subprocess.run([
-        "ffmpeg", "-v", "error", "-y", "-i", str(raw),
-        "-loop", "1", "-t", str(ni), "-i", str(frame0), "-i", str(OUTRO),
+        "ffmpeg", "-v", "error", "-y", "-t", str(td), "-i", str(raw),
+        "-loop", "1", "-t", str(ni), "-i", str(hold), "-i", str(OUTRO),
         "-filter_complex",
         "[0:v]scale=720:1280,fps=24,setsar=1,format=yuv420p[c];"
         "[1:v]scale=720:1280,fps=24,setsar=1,format=yuv420p[nf];"
@@ -204,7 +222,7 @@ def compose(cid):
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-pix_fmt", "yuv420p",
         "-crf", "21", "-preset", "veryfast", "-c:a", "aac", "-b:a", "128k",
         "-movflags", "+faststart", str(out)], check=True)
-    frame0.unlink(missing_ok=True)
+    hold.unlink(missing_ok=True)
     return out
 
 
@@ -226,7 +244,7 @@ def main():
         g, v = clients
         try:
             portrait = outpaint(g, cid)
-            line = spoken_line(g, claim, n)
+            line = LINE_OVERRIDE.get(cid) or spoken_line(g, claim, n)
             vid, why = veo(v, line, framed(portrait))
         except Throttled:
             print(f"still throttled at {cid}; stopping this pass", file=sys.stderr)
