@@ -1,0 +1,204 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a0a0c;color:#fff;
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body{display:grid;place-items:center;overflow:hidden}
+
+/* anything clickable behaves like it */
+button,input[type=range],li[data-id],a{cursor:pointer}
+button{font:inherit;color:inherit;border:0;background:none}
+:focus-visible{outline:2px solid #7ad9ff;outline-offset:3px;border-radius:6px}
+
+/* A phone-shaped stage. On desktop it letterboxes rather than cropping, so the
+   whole 9:16 frame is always visible. */
+.phone{position:relative;overflow:hidden;background:#000;
+  width:min(100vw, calc(100dvh * 9 / 16));
+  height:min(100dvh, calc(100vw * 16 / 9))}
+@media (min-width:600px){
+  .phone{border-radius:22px;box-shadow:0 0 0 1px #23242c,0 30px 80px rgba(0,0,0,.7)}
+}
+
+.view{display:none;position:absolute;inset:0}
+.view.on{display:flex;flex-direction:column}
+
+/* ------------------------------------------------------------------ gate */
+/* flat background, matched to the logo image's own, so its edges disappear */
+#gate.on{align-items:center;justify-content:center;gap:1.3rem;padding:2rem 1.4rem;
+  text-align:center;background:rgb(10,11,18)}
+.logo{width:min(92vw,320px);height:auto}
+.ask{margin:0;font-size:1.15rem;color:#e6e6ea}
+
+.picks{display:flex;gap:.75rem;width:100%;max-width:20rem}
+.picks button{flex:1;padding:1rem .5rem;font-weight:600;border-radius:13px;
+  border:1px solid #2f3140;background:#161821;
+  transition:background .15s,border-color .15s,transform .06s}
+.picks .rep{background:#2b1119;border-color:#5c2334}
+.picks .dem{background:#0f1c33;border-color:#22406c}
+.picks .rep:hover{background:#3d1825;border-color:#8d3550}
+.picks .dem:hover{background:#152a4d;border-color:#3560a4}
+.picks button:active{transform:translateY(1px)}
+.picks .rep.sel{background:#5a1a2b;border-color:#ff5c7a;box-shadow:0 0 0 1px #ff5c7a inset}
+.picks .dem.sel{background:#16305a;border-color:#5f9dff;box-shadow:0 0 0 1px #5f9dff inset}
+
+/* Always occupies its space so nothing reflows when it appears — the layout
+   just sits a little higher from the start. */
+.go{display:flex;align-items:center;gap:1.1rem;margin-top:.4rem;
+  visibility:hidden;opacity:0;transition:opacity .25s ease}
+.go.on{visibility:visible;opacity:1}
+.check{display:grid;place-items:center;width:3.4rem;height:3.4rem;font-size:1.5rem;
+  line-height:1;color:#06210f;text-decoration:none;background:#2ee06a;border-radius:50%;
+  box-shadow:0 4px 18px rgba(46,224,106,.35);transition:background .15s,transform .06s}
+.check:hover{background:#4bea82}
+.check:active{transform:scale(.94)}
+.icon{display:grid;place-items:center;width:3.4rem;height:3.4rem;
+  border-radius:50%;background:#181a22;border:1px solid #2a2c36;color:#a9abb6;
+  transition:background .15s,color .15s,transform .06s}
+.icon svg{width:1.45rem;height:1.45rem;display:block}
+.icon:hover{background:#222530;color:#e4e5ea}
+.icon:active{transform:scale(.94)}
+
+/* -------------------------------------------------------------- playlist */
+.bar{flex:none;display:flex;align-items:center;
+  padding:calc(env(safe-area-inset-top) + .6rem) .6rem .6rem;
+  border-bottom:1px solid #1a1b22}
+#close-list{display:grid;place-items:center;width:2.3rem;height:2.3rem;
+  font-size:1.5rem;line-height:1;border-radius:50%;color:#d8d9e0;
+  transition:background .15s}
+#close-list:hover{background:#191b23}
+#tiles{flex:1;margin:0;padding:0 0 env(safe-area-inset-bottom);list-style:none;
+  overflow-y:auto}
+#tiles li{display:flex;gap:.85rem;align-items:baseline;padding:1.05rem 1.1rem;
+  border-bottom:1px solid #16171d;font-size:.95rem;line-height:1.4;color:#e9e9ee;
+  cursor:pointer;transition:background .12s}
+#tiles li:hover{background:#14151c}
+#tiles li:active{background:#1a1c24}
+#tiles .n{flex:none;width:1.3rem;font-size:.78rem;color:#5f616b;
+  font-variant-numeric:tabular-nums}
+
+/* ------------------------------------------------------------------ tDCS
+   Cheerful lab equipment doing something faintly alarming. */
+/* No strobing: the current travels smoothly along each arc and the pads
+   breathe. Nothing flashes on and off, so there is no photosensitivity risk. */
+
+
+.rig svg{width:min(74vw,250px);height:auto}
+.rig .plate{fill:#12141c;stroke:#2b2e3a;stroke-width:1.5}
+.rig .rail{stroke:#2b2e3a;stroke-width:2;stroke-linecap:round}
+.rig .pad{fill:#1b1e28;stroke:#3f4350;stroke-width:1.5;
+  transition:fill .5s ease,stroke .5s ease}
+
+/* Dead until stimulation starts, then bolts crack between the pads. All the
+   violence is geometry — the displacement filter jitters the path — so nothing
+   strobes and there is no photosensitivity risk. */
+.rig .arc,.rig .core{fill:none;stroke-linecap:round;stroke-linejoin:round;
+  opacity:0;transition:opacity .45s ease}
+.rig .arc{stroke:#24e5e0;stroke-width:2.6;stroke-dasharray:26 132;
+  filter:drop-shadow(0 0 5px rgba(36,229,224,.85))}
+.rig .core{stroke:#eafcff;stroke-width:1;stroke-dasharray:26 132}
+@keyframes travel{from{stroke-dashoffset:158}to{stroke-dashoffset:0}}
+
+#tdcs.on{align-items:center;justify-content:center;gap:1.5rem;padding:2rem 1.3rem;
+  background:rgb(10,11,18)}
+#tdcs.live .pad{fill:#0d2b31;stroke:#24e5e0;
+  filter:drop-shadow(0 0 8px rgba(36,229,224,.7))}
+#tdcs.live .rail{stroke:#1d6d76}
+#tdcs.live .arc{opacity:1;animation:travel .62s linear infinite}
+#tdcs.live .core{opacity:.9;animation:travel .62s linear infinite}
+#tdcs.live .a2,#tdcs.live .c2{animation-delay:.31s}
+@media (prefers-reduced-motion:reduce){
+  #tdcs.live .arc,#tdcs.live .core{animation:none;stroke-dasharray:none;opacity:.85}
+  #crackle animate{display:none}
+}
+
+/* Every line sits in a fixed slot that exists from the start, so revealing
+   one never nudges the electrodes, the bar, or the button. */
+.tline{margin:0;width:100%;max-width:22rem;text-align:center;
+  font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8b8e99;
+  height:1.5em;opacity:0;transition:opacity .3s ease}
+.tline.on{opacity:1}
+.tline.ok{color:#2ee06a}
+.tline.warm{color:#dfe0e6}
+.tline.gap{margin-top:1.6rem}   /* breathing room before the last line */
+
+/* connect progress: runs first, then the device reports in underneath it */
+.bar-wrap{width:min(78%,17rem);height:5px;border-radius:5px;
+  background:rgba(255,255,255,.10);overflow:hidden}
+.bar-fill{width:0;height:100%;border-radius:5px;
+  background:linear-gradient(90deg,#1a7f8c,#24e5e0);
+  animation:fill 1.75s linear forwards}
+@keyframes fill{to{width:100%}}
+
+/* sits at roughly the same height as the check on the gate screen */
+#begin{margin-top:1.7rem;visibility:hidden;opacity:0;transition:opacity .35s ease}
+#begin.on{visibility:visible;opacity:1}
+
+@media (prefers-reduced-motion:reduce){ .bar-fill{animation-duration:.6s} }
+
+/* --------------------------------------------------------------- loading */
+#load.on{align-items:center;justify-content:center;background:rgb(10,11,18)}
+.ring{width:56px;height:56px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring .track{stroke:rgba(255,255,255,.10)}
+.ring .fill{stroke:url(#tt);stroke-dasharray:264;stroke-linecap:round;
+  animation:spin 1.1s linear infinite}
+@keyframes spin{
+  0%{stroke-dashoffset:245;transform:rotate(0)}
+  50%{stroke-dashoffset:110}
+  100%{stroke-dashoffset:245;transform:rotate(1turn)}
+}
+.ring .fill{transform-origin:50% 50%}
+
+/* ---------------------------------------------------------------- player */
+#player.on{background:#000}
+#vid{width:100%;height:100%;object-fit:contain;background:#000}
+#back{position:absolute;top:calc(env(safe-area-inset-top) + .5rem);left:.5rem;z-index:5;
+  width:2.3rem;height:2.3rem;font-size:1.5rem;line-height:1;border-radius:50%;
+  background:rgba(0,0,0,.45);transition:background .15s}
+#back:hover{background:rgba(0,0,0,.75)}
+#cap{position:absolute;left:0;right:0;bottom:3.2rem;margin:0;padding:1rem 1rem .6rem;
+  font-size:.9rem;color:#f0f0f4;
+  background:linear-gradient(transparent,rgba(0,0,0,.8) 60%);pointer-events:none}
+
+/* transport */
+#ctrl{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;
+  gap:.6rem;padding:.5rem .7rem calc(env(safe-area-inset-bottom) + .55rem);
+  background:linear-gradient(transparent,rgba(0,0,0,.9) 40%)}
+#pp{flex:none;width:2rem;height:2rem;font-size:.95rem;line-height:1;opacity:.9}
+#pp:hover{opacity:1}
+#now,#dur{flex:none;font-size:.72rem;color:#cfd0d6;font-variant-numeric:tabular-nums}
+#seek{flex:1;-webkit-appearance:none;appearance:none;height:18px;background:none}
+#seek::-webkit-slider-runnable-track{height:3px;border-radius:3px;
+  background:linear-gradient(#ff2e63,#ff2e63) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.3)}
+#seek::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.3)}
+#seek::-moz-range-progress{height:3px;border-radius:3px;background:#ff2e63}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4.5px;
+  border-radius:50%;background:#fff}
+#seek::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+
+/* ---------------------------------------------------------------- rating
+   Sits under the outro logo (which lands ~36% down) rather than covering it. */
+#rate{position:absolute;left:0;right:0;top:52%;z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:1.1rem;
+  padding:0 1.6rem;pointer-events:none;
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+#rate.on{opacity:1;transform:none;pointer-events:auto}
+
+#stars{display:flex;gap:.3rem;font-size:2.2rem;line-height:1}
+#stars span{color:rgba(255,255,255,.22);cursor:pointer;padding:0 .1rem;
+  transition:color .1s}
+#stars span.hov{color:rgba(255,201,60,.55)}
+#stars span.lit{color:#ffc93c;text-shadow:0 0 16px rgba(255,201,60,.55)}
+
+#score{-webkit-appearance:none;appearance:none;width:min(78%,15rem);height:28px;
+  background:none}
+#score::-webkit-slider-runnable-track{height:6px;border-radius:6px;
+  background:linear-gradient(#ffc93c,#ffc93c) 0/var(--p,50%) 100% no-repeat,#2c2e37}
+#score::-moz-range-track{height:6px;border-radius:6px;background:#2c2e37}
+#score::-moz-range-progress{height:6px;border-radius:6px;background:#ffc93c}
+#score::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;
+  margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#score::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;
+  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+
+/* only offered once they've actually picked a rating */
+#done{visibility:hidden;opacity:0;transition:opacity .25s ease,background .15s,transform .06s}
+#done.on{visibility:visible;opacity:1}

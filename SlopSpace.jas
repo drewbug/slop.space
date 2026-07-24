@@ -1,0 +1,45 @@
+{
+  "version": "3",
+  "data": {
+    "uuid": "6118a33f-058f-5bea-99f7-fa8f1b781379",
+    "title": "SlopSpace",
+    "description": "SlopSpace: a short-video reel with a rating per clip.",
+    "active": true,
+    "groupStudy": false,
+    "linearStudy": false,
+    "dirName": "study",
+    "comments": null,
+    "jsonData": null,
+    "endRedirectUrl": null,
+    "componentList": [
+      {
+        "uuid": "0ed594e2-c5ea-576a-87b1-dc991bf53e10",
+        "title": "SlopSpace",
+        "htmlFilePath": "index.html",
+        "reloadable": true,
+        "active": true,
+        "comments": "",
+        "jsonData": null
+      }
+    ],
+    "batchList": [
+      {
+        "uuid": "57ef03f3-cf78-5c68-8b84-56fbd25b1fbd",
+        "title": "Default",
+        "active": true,
+        "maxActiveMembers": null,
+        "maxTotalMembers": null,
+        "maxTotalWorkers": null,
+        "allowedWorkerTypes": [
+          "PersonalSingle",
+          "PersonalMultiple",
+          "GeneralSingle",
+          "GeneralMultiple",
+          "Jatos"
+        ],
+        "comments": null,
+        "jsonData": null
+      }
+    ]
+  }
+}

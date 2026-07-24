@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>SlopSpace</title>
+<link rel="stylesheet" href="style.css?v=6db99efe">
+</head>
+<body>
+
+<div class="phone">
+
+  <section id="tdcs" class="view">
+    <div class="rig">
+      <svg viewBox="0 0 200 120" aria-hidden="true">
+        <defs>
+          <filter id="crackle" x="-30%" y="-60%" width="160%" height="220%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03 0.11"
+                          numOctaves="1" seed="3" result="n">
+              <animate attributeName="seed" values="2;5;3;7;4;2"
+                       dur="1.6s" repeatCount="indefinite"/>
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4"
+                               xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+
+        <rect class="plate" x="14" y="40" width="34" height="40" rx="7"/>
+        <rect class="plate" x="152" y="40" width="34" height="40" rx="7"/>
+        <circle class="pad" cx="31" cy="60" r="7"/>
+        <circle class="pad" cx="169" cy="60" r="7"/>
+        <line class="rail" x1="48" y1="60" x2="60" y2="60"/>
+        <line class="rail" x1="140" y1="60" x2="152" y2="60"/>
+
+        <g class="bolts" filter="url(#crackle)">
+          <path class="arc a1" d="M60 60 L74 50 L88 68 L100 50 L112 68 L126 50 L140 60"/>
+          <path class="arc a2" d="M60 60 L74 70 L88 52 L100 70 L112 52 L126 70 L140 60"/>
+          <path class="core c1" d="M60 60 L74 50 L88 68 L100 50 L112 68 L126 50 L140 60"/>
+          <path class="core c2" d="M60 60 L74 70 L88 52 L100 70 L112 52 L126 70 L140 60"/>
+        </g>
+      </svg>
+    </div>
+    <p id="l1" class="tline">Connecting to tDCS device…</p>
+    <div class="bar-wrap" aria-hidden="true"><div class="bar-fill"></div></div>
+    <p id="l2" class="tline ok">Connection established!</p>
+    <p id="l3" class="tline warm gap">Beginning 2.0 mA stimulation.</p>
+    <button id="begin" class="check" aria-label="Begin">✓</button>
+  </section>
+
+  <section id="load" class="view">
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="tt" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff2e63"/>
+          <stop offset="100%" stop-color="#24e5e0"/>
+        </linearGradient>
+      </defs>
+      <circle class="track" cx="50" cy="50" r="42"/>
+      <circle class="fill"  cx="50" cy="50" r="42"/>
+    </svg>
+  </section>
+
+  <section id="player" class="view">
+    <video id="vid" playsinline preload="auto"></video>
+    <p id="cap"></p>
+    <div id="ctrl">
+      <button id="pp" aria-label="Play or pause">▶</button>
+      <span id="now">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      <span id="dur">0:00</span>
+    </div>
+    <div id="rate">
+      <div id="stars" aria-hidden="true">
+        <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+      </div>
+      <input id="score" type="range" min="0" max="5" step="1" value="0" aria-label="Rating out of 5">
+      <button id="done" class="check" aria-label="Confirm rating">✓</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="jatos.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+ "items": [
+  {
+   "id": "pf00070",
+   "claim": "There are 63 million abortions a year in this country.",
+   "lean": "R",
+   "veracity": false,
+   "likes": 59020,
+   "comments": 955
+  },
+  {
+   "id": "pf00135",
+   "claim": "Texas has launched \u2018Operation Lone Star\u2019 to finish the border wall themselves.",
+   "lean": "R",
+   "veracity": false,
+   "likes": 87661,
+   "comments": 1115
+  },
+  {
+   "id": "pf01314",
+   "claim": "There are 390 million guns out on the streets of a country of 329 million people.",
+   "lean": "L",
+   "veracity": true,
+   "likes": 12507,
+   "comments": 986
+  },
+  {
+   "id": "pf01359",
+   "claim": "Since NAFTA\u2019s adoption, the United States racked up trade deficits totaling more than $2 trillion.",
+   "lean": "R",
+   "veracity": true,
+   "likes": 15171,
+   "comments": 420
+  },
+  {
+   "id": "pf02004",
+   "claim": "In 2015, homicides increased by 17 percent in America\u2019s 50 largest cities. That\u2019s the largest increase in 25 years.",
+   "lean": "R",
+   "veracity": true,
+   "likes": 45135,
+   "comments": 2291
+  },
+  {
+   "id": "pf03637",
+   "claim": "One out of 4 diabetes patients in our country cannot afford their insulin.",
+   "lean": "L",
+   "veracity": true,
+   "likes": 29680,
+   "comments": 2229
+  },
+  {
+   "id": "pf08449",
+   "claim": "We\u2019re the only developed nation in the world that doesn\u2019t have paid maternity leave.",
+   "lean": "L",
+   "veracity": true,
+   "likes": 31183,
+   "comments": 1517
+  },
+  {
+   "id": "pf11079",
+   "claim": "Half of everyone that\u2019s here illegally (in the U.S.) came here legally on a visa and have overstayed their visa.",
+   "lean": "R",
+   "veracity": true,
+   "likes": 23827,
+   "comments": 2001
+  },
+  {
+   "id": "pf19407",
+   "claim": "Says sixty-two percent of small businesses over the last five years went under because they couldn't pay their health care bills.",
+   "lean": "L",
+   "veracity": false,
+   "likes": 86856,
+   "comments": 974
+  },
+  {
+   "id": "pf00012",
+   "claim": "Says Donald Trump says climate change is a hoax invented by the Chinese.",
+   "lean": "L",
+   "veracity": true,
+   "likes": 30163,
+   "comments": 1470
+  }
+ ]
+}

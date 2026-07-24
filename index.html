@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>SlopSpace</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a0a0c;color:#fff;
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body{display:grid;place-items:center;overflow:hidden}
+button,a{cursor:pointer}
+button{font:inherit;color:inherit;border:0;background:none}
+:focus-visible{outline:2px solid #7ad9ff;outline-offset:3px;border-radius:6px}
+.phone{position:relative;overflow:hidden;background:#000;
+  width:min(100vw, calc(100dvh * 9 / 16));
+  height:min(100dvh, calc(100vw * 16 / 9))}
+@media (min-width:600px){
+  .phone{border-radius:22px;box-shadow:0 0 0 1px #23242c,0 30px 80px rgba(0,0,0,.7)}
+}
+.view{display:none;position:absolute;inset:0}
+.view.on{display:flex;flex-direction:column}
+#gate.on{align-items:center;justify-content:center;gap:1.3rem;padding:2rem 1.4rem;
+  text-align:center;background:rgb(10,11,18)}
+.logo{width:min(92vw,320px);height:auto}
+.ask{margin:0;font-size:1.15rem;color:#e6e6ea}
+.picks{display:flex;gap:.75rem;width:100%;max-width:20rem}
+.picks button{flex:1;padding:1rem .5rem;font-weight:600;border-radius:13px;
+  border:1px solid #2f3140;background:#161821;
+  transition:background .15s,border-color .15s,transform .06s}
+.picks .rep{background:#2b1119;border-color:#5c2334}
+.picks .dem{background:#0f1c33;border-color:#22406c}
+.picks .rep:hover{background:#3d1825;border-color:#8d3550}
+.picks .dem:hover{background:#152a4d;border-color:#3560a4}
+.picks button:active{transform:translateY(1px)}
+.picks .rep.sel{background:#5a1a2b;border-color:#ff5c7a;box-shadow:0 0 0 1px #ff5c7a inset}
+.picks .dem.sel{background:#16305a;border-color:#5f9dff;box-shadow:0 0 0 1px #5f9dff inset}
+.go{display:flex;align-items:center;gap:1.1rem;margin-top:.4rem;
+  visibility:hidden;opacity:0;transition:opacity .25s ease}
+.go.on{visibility:visible;opacity:1}
+.check{display:grid;place-items:center;width:3.4rem;height:3.4rem;font-size:1.5rem;
+  line-height:1;color:#06210f;text-decoration:none;background:#2ee06a;border-radius:50%;
+  box-shadow:0 4px 18px rgba(46,224,106,.35);transition:background .15s,transform .06s}
+.check:hover{background:#4bea82}
+.check:active{transform:scale(.94)}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <section id="gate" class="view on">
+    <img class="logo" src="logo.png" alt="SlopSpace" width="320" height="269">
+    <p class="ask">Choose your party:</p>
+    <div class="picks">
+      <button data-lean="REP" class="rep">Republican</button>
+      <button data-lean="DEM" class="dem">Democratic</button>
+    </div>
+    <div class="go">
+      <a id="start" class="check" aria-label="Start watching">✓</a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const RUN_URL = "https://jatos.mindprobe.eu/publix/REPLACE_WITH_STUDY_LINK";
+
+const q = s => document.querySelector(s);
+const start = q("#start");
+
+q(".picks").addEventListener("click", e => {
+  const b = e.target.closest("[data-lean]");
+  if (!b) return;
+  const clearing = b.classList.contains("sel");
+  [...document.querySelectorAll(".picks button")]
+    .forEach(o => o.classList.toggle("sel", !clearing && o === b));
+  q(".go").classList.toggle("on", !clearing);
+  if (clearing) {
+    start.removeAttribute("href");
+  } else {
+    const sep = RUN_URL.includes("?") ? "&" : "?";
+    start.href = `${RUN_URL}${sep}data=${b.dataset.lean}`;
+  }
+});
+</script>
+</body>
+</html>
